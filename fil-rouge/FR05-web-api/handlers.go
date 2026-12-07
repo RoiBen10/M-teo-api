@@ -56,6 +56,7 @@ type PageMeteo struct {
 	Lieux   []Lieu
 	Lieu    Lieu
 	Meteo   Meteo
+	Barres  []Barre
 	EstJour bool
 	Releve  string // "2026-12-07 à 11:15"
 }
@@ -86,6 +87,7 @@ func (a *App) meteo(w http.ResponseWriter, r *http.Request) {
 		Lieux:   lieux,
 		Lieu:    lieu,
 		Meteo:   m,
+		Barres:  preparerBarres(m.Horaire),
 		EstJour: m.Actuel.EstJour == 1,
 		Releve:  strings.Replace(m.Actuel.Heure, "T", " à ", 1),
 	})

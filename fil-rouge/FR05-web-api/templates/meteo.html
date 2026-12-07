@@ -34,4 +34,23 @@
     <strong>{{printf "%.2f" .Meteo.Latitude}}, {{printf "%.2f" .Meteo.Longitude}}</strong>
   </div>
 </div>
+
+<h2>Les 24 prochaines heures</h2>
+{{if .Barres}}
+<div class="carte">
+  <div class="graphique">
+    {{range .Barres}}
+    <div class="colonne" title="{{.Heure}} : {{printf "%.1f" .Temperature}} °C, pluie {{printf "%.0f" .Pluie}} %">
+      <span class="valeur">{{.Arrondi}}°</span>
+      <div class="zone"><div class="barre" style="height: {{.Hauteur}}%"></div></div>
+      <span class="heure">{{.Heure}}</span>
+      <span class="pluie">{{printf "%.0f" .Pluie}}%</span>
+    </div>
+    {{end}}
+  </div>
+  <p class="discret legende">Barre = température · chiffre bleu = probabilité de pluie</p>
+</div>
+{{else}}
+<p class="vide">Prévisions horaires indisponibles.</p>
+{{end}}
 {{end}}
