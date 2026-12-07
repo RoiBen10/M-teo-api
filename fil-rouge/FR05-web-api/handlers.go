@@ -19,7 +19,7 @@ type App struct {
 // template.Must arrête le programme au démarrage si un template est faux.
 func chargerTemplates() map[string]*template.Template {
 	pages := map[string]*template.Template{}
-	for _, nom := range []string{"accueil", "meteo", "salles", "salle"} {
+	for _, nom := range []string{"accueil", "meteo", "salles", "salle", "erreur"} {
 		pages[nom] = template.Must(template.ParseFiles(
 			"templates/base.html",
 			"templates/"+nom+".html",
@@ -40,6 +40,21 @@ func (a *App) afficher(w http.ResponseWriter, statut int, nom string, donnees an
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(statut)
 	tampon.WriteTo(w)
+}
+
+// PageErreur : données de la page d'erreur.
+type PageErreur struct {
+	Titre   string
+	Code    int
+	Message string
+}
+
+func (a *App) erreur(w http.ResponseWriter, code int, message string) {
+	a.afficher(w, code, "erreur", PageErreur{
+		Titre:   strconv.Itoa(code) + " " + http.StatusText(code),
+		Code:    code,
+		Message: message,
+	})
 }
 
 // ---------- GET / ----------
@@ -73,7 +88,7 @@ func (a *App) meteo(w http.ResponseWriter, r *http.Request) {
 	lieu, ok := trouverLieu(code)
 	if !ok {
 		// Le client a envoyé un lieu inconnu : c'est sa requête qui est en faute.
-		http.Error(w, "400 – lieu inconnu", http.StatusBadRequest)
+		a.erreur(w, http.StatusBadRequest, "Le lieu « "+code+" » n'existe pas.")
 		return
 	}
 
@@ -81,7 +96,8 @@ func (a *App) meteo(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		// L'API externe a échoué : notre serveur sert de passerelle -> 502.
 		log.Println("météo :", err)
-		http.Error(w, "502 – météo indisponible", http.StatusBadGateway)
+		a.erreur(w, http.StatusBadGateway, "La météo est indisponible pour le moment. Réessayez dans quelques minutes.")
+		// Le détail technique reste dans le terminal (log), pas sur la page.
 		return
 	}
 
@@ -138,11 +154,17 @@ func (a *App) detailSalle(w http.ResponseWriter, r *http.Request) {
 	code := r.PathValue("code")
 	s, ok := trouverSalle(code)
 	if !ok {
-		http.Error(w, "404 – salle introuvable", http.StatusNotFound)
+		a.erreur(w, http.StatusNotFound, "La salle « "+code+" » n'existe pas.")
 		return
 	}
 	a.afficher(w, http.StatusOK, "salle", map[string]any{
 		"Titre": "Salle " + s.Code,
 		"Salle": s,
 	})
+}
+
+// ---------- Toute autre adresse ----------
+
+func (a *App) introuvable(w http.ResponseWriter, r *http.Request) {
+	a.erreur(w, http.StatusNotFound, "La page « "+r.URL.Path+" » n'existe pas.")
 }

@@ -1,6 +1,7 @@
 // FR05 – CampusLink : serveur web Go.
 //
-// Les templates HTML (html/template) génèrent les pages.
+// Le backend appelle l'API météo, prépare les données,
+// puis les templates HTML (html/template) génèrent les pages.
 //
 // Lancer : go run .
 // Puis ouvrir http://localhost:8080
@@ -27,15 +28,14 @@ func main() {
 	// Fichiers statiques (CSS).
 	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 
+	// Routes de l'application.
 	mux.HandleFunc("GET /{$}", app.accueil) // {$} : uniquement "/" exact
 	mux.HandleFunc("GET /meteo", app.meteo)
 	mux.HandleFunc("GET /salles", app.listeSalles)
 	mux.HandleFunc("GET /salles/{code}", app.detailSalle)
 
-	// Tout le reste : 404.
-	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		http.NotFound(w, r)
-	})
+	// Tout le reste : page 404.
+	mux.HandleFunc("/", app.introuvable)
 
 	adresse := ":8080"
 	log.Println("Serveur lancé sur http://localhost"+adresse, "– API météo :", baseAPI)
