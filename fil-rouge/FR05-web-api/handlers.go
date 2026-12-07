@@ -5,6 +5,7 @@ import (
 	"html/template"
 	"log"
 	"net/http"
+	"strconv"
 	"strings"
 )
 
@@ -18,7 +19,7 @@ type App struct {
 // template.Must arrête le programme au démarrage si un template est faux.
 func chargerTemplates() map[string]*template.Template {
 	pages := map[string]*template.Template{}
-	for _, nom := range []string{"accueil", "meteo"} {
+	for _, nom := range []string{"accueil", "meteo", "salles", "salle"} {
 		pages[nom] = template.Must(template.ParseFiles(
 			"templates/base.html",
 			"templates/"+nom+".html",
@@ -45,7 +46,9 @@ func (a *App) afficher(w http.ResponseWriter, statut int, nom string, donnees an
 
 func (a *App) accueil(w http.ResponseWriter, r *http.Request) {
 	a.afficher(w, http.StatusOK, "accueil", map[string]any{
-		"Titre": "Accueil",
+		"Titre":    "Accueil",
+		"NbSalles": len(salles),
+		"NbLieux":  len(lieux),
 	})
 }
 
@@ -90,5 +93,56 @@ func (a *App) meteo(w http.ResponseWriter, r *http.Request) {
 		Barres:  preparerBarres(m.Horaire),
 		EstJour: m.Actuel.EstJour == 1,
 		Releve:  strings.Replace(m.Actuel.Heure, "T", " à ", 1),
+	})
+}
+
+// ---------- GET /salles?q=&batiment=&places=&projecteur=on&tri= ----------
+
+type PageSalles struct {
+	Titre     string
+	Filtre    FiltreSalles
+	Salles    []Salle
+	Total     int
+	Batiments []string
+}
+
+func (a *App) listeSalles(w http.ResponseWriter, r *http.Request) {
+	q := r.URL.Query()
+
+	placesMin, err := strconv.Atoi(q.Get("places"))
+	if err != nil || placesMin < 0 {
+		placesMin = 0 // valeur absente ou invalide : pas de filtre
+	}
+
+	f := FiltreSalles{
+		Recherche:  q.Get("q"),
+		Batiment:   q.Get("batiment"),
+		PlacesMin:  placesMin,
+		Projecteur: q.Get("projecteur") == "on",
+		Tri:        q.Get("tri"),
+	}
+
+	resultat := filtrerSalles(f)
+	a.afficher(w, http.StatusOK, "salles", PageSalles{
+		Titre:     "Salles",
+		Filtre:    f,
+		Salles:    resultat,
+		Total:     len(salles),
+		Batiments: []string{"A", "B", "C"},
+	})
+}
+
+// ---------- GET /salles/{code} ----------
+
+func (a *App) detailSalle(w http.ResponseWriter, r *http.Request) {
+	code := r.PathValue("code")
+	s, ok := trouverSalle(code)
+	if !ok {
+		http.Error(w, "404 – salle introuvable", http.StatusNotFound)
+		return
+	}
+	a.afficher(w, http.StatusOK, "salle", map[string]any{
+		"Titre": "Salle " + s.Code,
+		"Salle": s,
 	})
 }

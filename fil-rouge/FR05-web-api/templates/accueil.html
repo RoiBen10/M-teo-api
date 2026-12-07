@@ -3,4 +3,15 @@
   <h1>Bienvenue sur CampusLink</h1>
   <p>Une application web en Go : le backend appelle une API, les templates génèrent les pages.</p>
 </section>
+
+<div class="cartes">
+  <a class="carte lien" href="/meteo">
+    <h2>☁️ Météo</h2>
+    <p>La météo actuelle et les 24 prochaines heures, pour {{.NbLieux}} lieux.</p>
+  </a>
+  <a class="carte lien" href="/salles">
+    <h2>🏫 Salles</h2>
+    <p>{{.NbSalles}} salles à filtrer par bâtiment, places et projecteur.</p>
+  </a>
+</div>
 {{end}}

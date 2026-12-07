@@ -1,0 +1,54 @@
+{{define "contenu"}}
+<h1>Salles</h1>
+
+<form class="filtres" method="get" action="/salles">
+  <label>Recherche
+    <input type="text" name="q" value="{{.Filtre.Recherche}}" placeholder="ex. A1">
+  </label>
+  <label>Bâtiment
+    <select name="batiment">
+      <option value="">Tous</option>
+      {{range .Batiments}}
+      <option value="{{.}}" {{if eq . $.Filtre.Batiment}}selected{{end}}>{{.}}</option>
+      {{end}}
+    </select>
+  </label>
+  <label>Places min.
+    <input type="number" name="places" min="0" value="{{if .Filtre.PlacesMin}}{{.Filtre.PlacesMin}}{{end}}">
+  </label>
+  <label class="case">
+    <input type="checkbox" name="projecteur" {{if .Filtre.Projecteur}}checked{{end}}> Projecteur
+  </label>
+  <label>Tri
+    <select name="tri">
+      <option value="code">Code</option>
+      <option value="places" {{if eq .Filtre.Tri "places"}}selected{{end}}>Places (décroissant)</option>
+    </select>
+  </label>
+  <button type="submit">Filtrer</button>
+  <a class="reset" href="/salles">Réinitialiser</a>
+</form>
+
+<p class="discret">{{len .Salles}} salle(s) sur {{.Total}}</p>
+
+{{if .Salles}}
+<table class="tableau">
+  <thead>
+    <tr><th>Code</th><th>Bâtiment</th><th>Étage</th><th>Places</th><th>Projecteur</th></tr>
+  </thead>
+  <tbody>
+    {{range .Salles}}
+    <tr>
+      <td><a href="/salles/{{.Code}}">{{.Code}}</a></td>
+      <td>{{.Batiment}}</td>
+      <td>{{.Etage}}</td>
+      <td>{{.Places}}</td>
+      <td>{{if .Projecteur}}✅{{else}}—{{end}}</td>
+    </tr>
+    {{end}}
+  </tbody>
+</table>
+{{else}}
+<p class="vide">Aucune salle ne correspond à ces filtres.</p>
+{{end}}
+{{end}}

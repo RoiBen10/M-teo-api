@@ -1,0 +1,12 @@
+{{define "contenu"}}
+<p><a href="/salles">← Toutes les salles</a></p>
+<div class="carte">
+  <h1>Salle {{.Salle.Code}}</h1>
+  <dl class="details">
+    <dt>Bâtiment</dt><dd>{{.Salle.Batiment}}</dd>
+    <dt>Étage</dt><dd>{{.Salle.Etage}}</dd>
+    <dt>Places</dt><dd>{{.Salle.Places}}</dd>
+    <dt>Projecteur</dt><dd>{{if .Salle.Projecteur}}Oui{{else}}Non{{end}}</dd>
+  </dl>
+</div>
+{{end}}

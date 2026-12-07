@@ -83,3 +83,13 @@ button:hover { filter: brightness(1.1); }
 .pluie { font-size: .65rem; color: var(--pluie); }
 .legende { margin-top: .75rem; font-size: .8rem; }
 
+/* Tableau */
+.tableau { width: 100%; border-collapse: collapse; background: var(--carte); border-radius: 12px; overflow: hidden; border: 1px solid var(--bord); }
+.tableau th, .tableau td { padding: .7rem 1rem; text-align: left; border-bottom: 1px solid var(--bord); }
+.tableau th { background: var(--accent-clair); }
+.tableau tr:last-child td { border-bottom: 0; }
+
+.details { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1.5rem; }
+.details dt { color: var(--discret); }
+.details dd { margin: 0; font-weight: 600; }
+

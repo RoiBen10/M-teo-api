@@ -29,6 +29,8 @@ func main() {
 
 	mux.HandleFunc("GET /{$}", app.accueil) // {$} : uniquement "/" exact
 	mux.HandleFunc("GET /meteo", app.meteo)
+	mux.HandleFunc("GET /salles", app.listeSalles)
+	mux.HandleFunc("GET /salles/{code}", app.detailSalle)
 
 	// Tout le reste : 404.
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
