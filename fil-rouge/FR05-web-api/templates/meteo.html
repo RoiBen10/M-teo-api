@@ -1,0 +1,37 @@
+{{define "contenu"}}
+<h1>Météo</h1>
+
+<form class="filtres" method="get" action="/meteo">
+  <label>Lieu
+    <select name="lieu">
+      {{range .Lieux}}
+      <option value="{{.Code}}" {{if eq .Code $.Lieu.Code}}selected{{end}}>{{.Nom}}</option>
+      {{end}}
+    </select>
+  </label>
+  <button type="submit">Afficher</button>
+</form>
+
+<div class="carte meteo-actuelle">
+  <div>
+    <h2>{{.Lieu.Nom}}</h2>
+    <p class="discret">Relevé du {{.Releve}} · {{if .EstJour}}jour ☀️{{else}}nuit 🌙{{end}}</p>
+  </div>
+  <div class="grande-temp">{{printf "%.1f" .Meteo.Actuel.Temperature}} {{.Meteo.Unites.Temperature}}</div>
+</div>
+
+<div class="cartes trois">
+  <div class="carte stat">
+    <span class="discret">Vent</span>
+    <strong>{{printf "%.1f" .Meteo.Actuel.Vent}} {{.Meteo.Unites.Vent}}</strong>
+  </div>
+  <div class="carte stat">
+    <span class="discret">Humidité</span>
+    <strong>{{printf "%.0f" .Meteo.Actuel.Humidite}} {{.Meteo.Unites.Humidite}}</strong>
+  </div>
+  <div class="carte stat">
+    <span class="discret">Position</span>
+    <strong>{{printf "%.2f" .Meteo.Latitude}}, {{printf "%.2f" .Meteo.Longitude}}</strong>
+  </div>
+</div>
+{{end}}

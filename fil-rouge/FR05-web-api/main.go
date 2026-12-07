@@ -4,15 +4,23 @@
 //
 // Lancer : go run .
 // Puis ouvrir http://localhost:8080
+//
+// Variable optionnelle : API_METEO=http://localhost:8081 go run .
 package main
 
 import (
 	"log"
 	"net/http"
+	"os"
 )
 
 func main() {
-	app := &App{pages: chargerTemplates()}
+	baseAPI := os.Getenv("API_METEO")
+	if baseAPI == "" {
+		baseAPI = "https://api.open-meteo.com"
+	}
+
+	app := &App{baseAPI: baseAPI, pages: chargerTemplates()}
 
 	mux := http.NewServeMux()
 
@@ -20,6 +28,7 @@ func main() {
 	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 
 	mux.HandleFunc("GET /{$}", app.accueil) // {$} : uniquement "/" exact
+	mux.HandleFunc("GET /meteo", app.meteo)
 
 	// Tout le reste : 404.
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
@@ -27,7 +36,7 @@ func main() {
 	})
 
 	adresse := ":8080"
-	log.Println("Serveur lancé sur http://localhost" + adresse)
+	log.Println("Serveur lancé sur http://localhost"+adresse, "– API météo :", baseAPI)
 	log.Fatal(http.ListenAndServe(adresse, journaliser(mux)))
 }
 
