@@ -1,21 +1,25 @@
 // FR05 – CampusLink : serveur web Go.
 //
+// Les templates HTML (html/template) génèrent les pages.
+//
 // Lancer : go run .
 // Puis ouvrir http://localhost:8080
 package main
 
 import (
-	"fmt"
 	"log"
 	"net/http"
 )
 
 func main() {
+	app := &App{pages: chargerTemplates()}
+
 	mux := http.NewServeMux()
 
-	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
-		fmt.Fprintln(w, "Bienvenue sur CampusLink")
-	})
+	// Fichiers statiques (CSS).
+	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
+
+	mux.HandleFunc("GET /{$}", app.accueil) // {$} : uniquement "/" exact
 
 	// Tout le reste : 404.
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {

@@ -1,0 +1,25 @@
+{{define "base"}}<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Titre}} · CampusLink</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="entete">
+    <a class="logo" href="/">Campus<strong>Link</strong></a>
+    <nav>
+      <a href="/">Accueil</a>
+      <a href="/meteo">Météo</a>
+      <a href="/salles">Salles</a>
+    </nav>
+  </header>
+
+  <main>
+    {{block "contenu" .}}{{end}}
+  </main>
+
+  <footer class="pied">CampusLink · FR05 · Ynov Nanterre · données météo : Open-Meteo</footer>
+</body>
+</html>{{end}}

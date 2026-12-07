@@ -1,0 +1,58 @@
+:root {
+  --fond: #f4f6fb;
+  --carte: #ffffff;
+  --texte: #1c2333;
+  --discret: #6b7489;
+  --accent: #2f5bea;
+  --accent-clair: #dfe7fd;
+  --bord: #dde2ee;
+  --pluie: #1d8fd1;
+  --rouge: #d64545;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--fond);
+  color: var(--texte);
+  line-height: 1.5;
+}
+
+a { color: var(--accent); }
+
+.entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 2rem;
+  background: var(--texte);
+}
+.entete a { color: #fff; text-decoration: none; }
+.logo { font-size: 1.3rem; }
+.entete nav a { margin-left: 1.5rem; opacity: .85; }
+.entete nav a:hover { opacity: 1; }
+
+main { max-width: 960px; margin: 0 auto; padding: 2rem 1rem; }
+
+.pied { text-align: center; color: var(--discret); font-size: .85rem; padding: 2rem; }
+
+.hero { margin-bottom: 2rem; }
+.discret { color: var(--discret); margin: 0; }
+.vide { color: var(--discret); font-style: italic; }
+
+/* Cartes */
+.cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin: 1rem 0 2rem; }
+.carte { background: var(--carte); border: 1px solid var(--bord); border-radius: 12px; padding: 1.25rem; }
+.carte.lien { text-decoration: none; color: inherit; transition: transform .15s, box-shadow .15s; }
+.carte.lien:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,.08); }
+.carte h2 { margin-top: 0; }
+
+.stat { display: flex; flex-direction: column; }
+.stat strong { font-size: 1.4rem; }
+
+.meteo-actuelle { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.meteo-actuelle h2 { margin: 0; }
+.grande-temp { font-size: 3rem; font-weight: 700; color: var(--accent); }
+
